@@ -253,7 +253,6 @@
 <script>
   const CHOICES = ['rock', 'paper', 'scissors'];
   const EMOJI   = { rock: '🪨', paper: '📄', scissors: '✂️' };
-
   const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
 
   let scores = { player: 0, computer: 0, draws: 0 };
@@ -281,12 +280,11 @@
     const playerDisplay   = document.getElementById('player-display');
     const computerDisplay = document.getElementById('computer-display');
 
-    // Animate
     playerDisplay.textContent   = '🤜';
     computerDisplay.textContent = '🤛';
     playerDisplay.classList.remove('shake');
     computerDisplay.classList.remove('shake');
-    void playerDisplay.offsetWidth; // reflow
+    void playerDisplay.offsetWidth;
     playerDisplay.classList.add('shake');
     computerDisplay.classList.add('shake');
 
