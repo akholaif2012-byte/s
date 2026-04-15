@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .container {
+      text-align: center;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+    }
+
+    .subtitle {
+      color: #a0aec0;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .score-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      min-width: 100px;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a0aec0;
+    }
+
+    .score-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .score-card.player .score-value { color: #68d391; }
+    .score-card.computer .score-value { color: #fc8181; }
+    .score-card.draws .score-value { color: #f6e05e; }
+
+    .arena {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      min-height: 130px;
+    }
+
+    .combatant {
+      text-align: center;
+      flex: 1;
+    }
+
+    .combatant-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a0aec0;
+      margin-bottom: 0.5rem;
+    }
+
+    .choice-display {
+      font-size: 5rem;
+      line-height: 1;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .choice-display.shake {
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      20% { transform: translateX(-8px) rotate(-10deg); }
+      40% { transform: translateX(8px) rotate(10deg); }
+      60% { transform: translateX(-8px) rotate(-5deg); }
+      80% { transform: translateX(8px) rotate(5deg); }
+    }
+
+    .vs {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #a0aec0;
+      flex: 0;
+    }
+
+    .result-banner {
+      font-size: 1.6rem;
+      font-weight: bold;
+      min-height: 2.2rem;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .result-banner.win  { color: #68d391; }
+    .result-banner.lose { color: #fc8181; }
+    .result-banner.draw { color: #f6e05e; }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .choice-btn span.icon { font-size: 2.5rem; }
+
+    .choice-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .choice-btn:active { transform: translateY(0); }
+
+    .choice-btn.rock:hover     { border-color: #fc8181; box-shadow: 0 8px 24px rgba(252,129,129,0.3); }
+    .choice-btn.paper:hover    { border-color: #68d391; box-shadow: 0 8px 24px rgba(104,211,145,0.3); }
+    .choice-btn.scissors:hover { border-color: #63b3ed; box-shadow: 0 8px 24px rgba(99,179,237,0.3); }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #a0aec0;
+      padding: 0.5rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      border-color: #fc8181;
+      color: #fc8181;
+    }
+
+    .history {
+      margin-top: 1.5rem;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: #a0aec0;
+    }
+
+    .history-entry {
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Rock Paper Scissors</h1>
+  <p class="subtitle">Choose your weapon</p>
+
+  <div class="scoreboard">
+    <div class="score-card player">
+      <div class="score-label">You</div>
+      <div class="score-value" id="player-score">0</div>
+    </div>
+    <div class="score-card draws">
+      <div class="score-label">Draws</div>
+      <div class="score-value" id="draw-score">0</div>
+    </div>
+    <div class="score-card computer">
+      <div class="score-label">CPU</div>
+      <div class="score-value" id="computer-score">0</div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div class="combatant">
+      <div class="combatant-label">You</div>
+      <div class="choice-display" id="player-display">❓</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="combatant">
+      <div class="combatant-label">CPU</div>
+      <div class="choice-display" id="computer-display">❓</div>
+    </div>
+  </div>
+
+  <div class="result-banner" id="result-banner">&nbsp;</div>
+
+  <div class="choices">
+    <button class="choice-btn rock"     onclick="play('rock')">
+      <span class="icon">🪨</span> Rock
+    </button>
+    <button class="choice-btn paper"    onclick="play('paper')">
+      <span class="icon">📄</span> Paper
+    </button>
+    <button class="choice-btn scissors" onclick="play('scissors')">
+      <span class="icon">✂️</span> Scissors
+    </button>
+  </div>
+
+  <button class="reset-btn" onclick="resetGame()">Reset Score</button>
+
+  <div class="history" id="history"></div>
+</div>
+
+<script>
+  const CHOICES = ['rock', 'paper', 'scissors'];
+  const EMOJI   = { rock: '🪨', paper: '📄', scissors: '✂️' };
+
+  const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+
+  let scores = { player: 0, computer: 0, draws: 0 };
+  let round  = 0;
+  let busy   = false;
+
+  function cpuChoice() {
+    return CHOICES[Math.floor(Math.random() * 3)];
+  }
+
+  function getResult(player, cpu) {
+    if (player === cpu)           return 'draw';
+    if (BEATS[player] === cpu)    return 'win';
+    return 'lose';
+  }
+
+  function play(playerPick) {
+    if (busy) return;
+    busy = true;
+
+    const cpu = cpuChoice();
+    const result = getResult(playerPick, cpu);
+    round++;
+
+    const playerDisplay   = document.getElementById('player-display');
+    const computerDisplay = document.getElementById('computer-display');
+
+    // Animate
+    playerDisplay.textContent   = '🤜';
+    computerDisplay.textContent = '🤛';
+    playerDisplay.classList.remove('shake');
+    computerDisplay.classList.remove('shake');
+    void playerDisplay.offsetWidth; // reflow
+    playerDisplay.classList.add('shake');
+    computerDisplay.classList.add('shake');
+
+    setTimeout(() => {
+      playerDisplay.textContent   = EMOJI[playerPick];
+      computerDisplay.textContent = EMOJI[cpu];
+
+      const banner = document.getElementById('result-banner');
+      if (result === 'win') {
+        scores.player++;
+        banner.textContent = `You win! ${EMOJI[playerPick]} beats ${EMOJI[cpu]}`;
+        banner.className = 'result-banner win';
+      } else if (result === 'lose') {
+        scores.computer++;
+        banner.textContent = `You lose! ${EMOJI[cpu]} beats ${EMOJI[playerPick]}`;
+        banner.className = 'result-banner lose';
+      } else {
+        scores.draws++;
+        banner.textContent = `It's a draw! Both chose ${EMOJI[playerPick]}`;
+        banner.className = 'result-banner draw';
+      }
+
+      document.getElementById('player-score').textContent   = scores.player;
+      document.getElementById('computer-score').textContent = scores.computer;
+      document.getElementById('draw-score').textContent     = scores.draws;
+
+      addHistory(round, playerPick, cpu, result);
+      busy = false;
+    }, 600);
+  }
+
+  function addHistory(r, player, cpu, result) {
+    const history = document.getElementById('history');
+    const entry   = document.createElement('div');
+    entry.className = 'history-entry';
+    const label = result === 'win' ? 'Win' : result === 'lose' ? 'Loss' : 'Draw';
+    entry.textContent = `Round ${r}: You ${EMOJI[player]} vs CPU ${EMOJI[cpu]} — ${label}`;
+    history.prepend(entry);
+  }
+
+  function resetGame() {
+    scores = { player: 0, computer: 0, draws: 0 };
+    round  = 0;
+    document.getElementById('player-score').textContent   = '0';
+    document.getElementById('computer-score').textContent = '0';
+    document.getElementById('draw-score').textContent     = '0';
+    document.getElementById('player-display').textContent   = '❓';
+    document.getElementById('computer-display').textContent = '❓';
+    document.getElementById('result-banner').textContent    = '\u00a0';
+    document.getElementById('result-banner').className      = 'result-banner';
+    document.getElementById('history').innerHTML = '';
+  }
+</script>
+</body>
+</html>
